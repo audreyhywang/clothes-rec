@@ -9,17 +9,13 @@ import { summarizeFashionItem } from "@/lib/ai/news-summarize";
 // CPU cost while awaiting), so a long maxDuration is cheap.
 export const maxDuration = 300;
 
-function isAuthorized(request: Request) {
+function isAuthorizedCronRequest(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return true; // not configured yet — allow (dev convenience)
   return request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
-export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-
+async function runFashionNewsSync() {
   const db = getDb();
   const items = await fetchFashionFeedItems({ perFeedLimit: 6 });
 
@@ -60,5 +56,25 @@ export async function GET(request: Request) {
     }
   }
 
-  return Response.json({ inserted, skipped, totalFetched: items.length, errors });
+  return { inserted, skipped, totalFetched: items.length, errors };
+}
+
+// Vercel Cron always calls via GET, with the Authorization header it adds
+// automatically when CRON_SECRET is set on the project — this is the
+// scheduled path.
+export async function GET(request: Request) {
+  if (!isAuthorizedCronRequest(request)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  const result = await runFashionNewsSync();
+  return Response.json(result);
+}
+
+// The "立即更新" button on /news calls this directly from the browser — it's
+// a same-site user action, not the cron trigger, so it doesn't carry (or
+// need) CRON_SECRET. Kept as a separate method so the cron path can stay
+// locked down without also blocking manual refreshes.
+export async function POST() {
+  const result = await runFashionNewsSync();
+  return Response.json(result);
 }

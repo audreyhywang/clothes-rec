@@ -12,7 +12,7 @@ export function RefreshNewsButton() {
   async function handleClick() {
     setLoading(true);
     try {
-      const res = await fetch("/api/cron/fashion-news");
+      const res = await fetch("/api/cron/fashion-news", { method: "POST" });
       if (!res.ok) throw new Error("更新失敗");
       const data = await res.json();
       toast.success(`已更新：新增 ${data.inserted} 篇，略過 ${data.skipped} 篇重複`);

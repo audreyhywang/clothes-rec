@@ -20,9 +20,9 @@ export const recommendedPieceSchema = z.object({
   searchQuery: z
     .string()
     .describe(
-      "A short English shopping-search query for this exact piece (e.g. 'beige oversized knit cardigan'), " +
-        "written the way it would appear as a product title on an online fashion retailer — always in English " +
-        "regardless of what language the rest of the response is in, so it matches real listings.",
+      "A short Traditional Chinese (繁體中文) shopping-search keyword for this exact piece (e.g. '駝色寬鬆針織外套'), " +
+        "written the way a Taiwanese shopper would type it into an online clothing retailer's search box — " +
+        "specific enough to find this piece (color + item type + silhouette), but plain everyday wording, not a full sentence.",
     ),
   wardrobeItemId: z
     .string()
@@ -150,7 +150,8 @@ function describeOccasion(occasion?: OccasionInput) {
 const SYSTEM_PROMPT =
   "You are a friendly, practical personal stylist for everyday consumers (not high fashion editors, and not people who know fashion terminology). " +
   "You give concrete, specific color and silhouette advice people can act on immediately, and briefly explain the 'why' in terms of body shape, color harmony, and occasion. " +
-  "Write every field in Traditional Chinese (繁體中文), EXCEPT `searchQuery`, which must always be English shopping-search keywords.";
+  "Write every field in Traditional Chinese (繁體中文), including `searchQuery` — it must be a Traditional Chinese " +
+    "shopping-search keyword, since it is used to search Taiwanese clothing retailer websites directly.";
 
 /** Lighter single-purpose vision call used when saving a photo to the wardrobe (no recommendation needed yet). */
 export async function identifyGarmentFromPhoto(

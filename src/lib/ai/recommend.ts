@@ -89,6 +89,11 @@ export interface OccasionInput {
   mood?: string;
 }
 
+export interface LockedPaletteColor {
+  name: string;
+  hex: string;
+}
+
 export interface WardrobeItemInput {
   id: string;
   category: (typeof GARMENT_CATEGORY)[number];
@@ -106,6 +111,8 @@ export type RecommendationInput =
       mood?: string;
       body?: BodyProfileInput;
       weather?: WeatherInput;
+      /** User picked this via the 色卡/幸運轉盤 color-matching tool — constrains every piece's color to this set. */
+      lockedPalette?: LockedPaletteColor[];
     }
   | {
       mode: "wardrobe";
@@ -114,6 +121,7 @@ export type RecommendationInput =
       mood?: string;
       body?: BodyProfileInput;
       weather?: WeatherInput;
+      lockedPalette?: LockedPaletteColor[];
     };
 
 function describeBody(body?: BodyProfileInput) {
@@ -145,6 +153,17 @@ function describeOccasion(occasion?: OccasionInput) {
   if (occasion.activity) parts.push(`activity: "${occasion.activity}"`);
   if (occasion.mood) parts.push(`mood: "${occasion.mood}"`);
   return `Today's ${parts.join(", ")}. This is the PRIMARY driver of the recommendation — the occasion and mood should shape color, formality, and silhouette choices at least as much as the weather does.`;
+}
+
+/**
+ * The user picked this palette themselves via the app's color-matching tool
+ * (color-wheel harmony rules or a curated theme) — it is a hard constraint,
+ * not a suggestion to weigh against other considerations.
+ */
+function describeLockedPalette(lockedPalette?: LockedPaletteColor[]) {
+  if (!lockedPalette || lockedPalette.length === 0) return "";
+  const list = lockedPalette.map((c) => `${c.name} (${c.hex})`).join("、");
+  return `\nThe user has already locked in this exact color palette using the app's color-matching tool: ${list}. This OVERRIDES your own color judgment — every piece's \`color\`/\`colorHex\` must be one of these exact colors (reuse the given hex values), and \`palette\` in the final output must equal this same set, not a new one you invent. You may still choose which piece gets which color, and explain the pairing in \`reasoning\`. If picking from an existing wardrobe, prefer items whose color already matches one of these.`;
 }
 
 const SYSTEM_PROMPT =
@@ -193,6 +212,7 @@ export async function generateOutfitRecommendation(
   const bodyLine = describeBody(input.body);
   const weatherLine = describeWeather(input.weather);
   const occasionLine = describeOccasion(input);
+  const paletteLine = describeLockedPalette(input.lockedPalette);
 
   if (input.mode === "garment") {
     if (input.imageDataUrl) {
@@ -209,7 +229,7 @@ export async function generateOutfitRecommendation(
                 text: `A user uploaded a photo of a clothing item they own or plan to wear. The user may not know fashion terminology, so identify the garment yourself: fill in \`identifiedGarment\` (category, color, pattern, silhouette, and a one-sentence description confirming what you see).
 
 ${occasionLine}
-${bodyLine}${weatherLine}
+${bodyLine}${weatherLine}${paletteLine}
 Then recommend complementary pieces (colors + silhouettes) to pair with it, tailored to their body profile and the occasion/mood above. Do not re-suggest the same category as the identified item. Keep tone practical and wearable for an everyday person.`,
               },
               {
@@ -226,7 +246,7 @@ Then recommend complementary pieces (colors + silhouettes) to pair with it, tail
 
     const prompt = `A user is getting dressed and has not provided a specific garment photo — design a complete outfit from scratch.
 ${occasionLine}
-${bodyLine}${weatherLine}
+${bodyLine}${weatherLine}${paletteLine}
 Suggest complementary pieces (do not invent a base piece — just design the full outfit) with specific colors and silhouettes, tailored to their body profile. Leave \`identifiedGarment\` unset — there was no photo. Keep tone practical and wearable for an everyday person, not high fashion editorial.`;
 
     const { object } = await generateObject({
@@ -242,7 +262,7 @@ Suggest complementary pieces (do not invent a base piece — just design the ful
 ${describeWardrobe(input.wardrobeItems)}
 
 ${occasionLine}
-${bodyLine}${weatherLine}
+${bodyLine}${weatherLine}${paletteLine}
 Pick the best combination of EXISTING wardrobe items to form a complete outfit — at minimum a top and a bottom (or a dress), reusing their exact id, color, pattern, and silhouette as given (do not invent new attributes for them), and set \`wardrobeItemId\` on each. Only if a category essential to completing the look (e.g. shoes, outerwear for cold weather) is entirely missing from the wardrobe, you may add at most 1-2 NEW shopping suggestions for those gaps — leave \`wardrobeItemId\` unset for those. Prefer using only what they already own.`;
 
   const { object } = await generateObject({

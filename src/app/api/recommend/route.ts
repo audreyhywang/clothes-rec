@@ -10,6 +10,17 @@ const weatherSchema = z.object({
   condition: z.string().min(1).max(32),
 });
 
+const lockedPaletteSchema = z
+  .array(
+    z.object({
+      name: z.string().min(1).max(20),
+      hex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    }),
+  )
+  .min(1)
+  .max(6)
+  .optional();
+
 const bodySchema = z.discriminatedUnion("mode", [
   z
     .object({
@@ -22,6 +33,7 @@ const bodySchema = z.discriminatedUnion("mode", [
       activity: z.string().max(200).optional(),
       mood: z.string().max(200).optional(),
       weather: weatherSchema.optional(),
+      lockedPalette: lockedPaletteSchema,
     })
     .refine((v) => v.imageDataUrl || v.activity, {
       message: "請上傳照片，或至少填寫今天的活動",
@@ -31,6 +43,7 @@ const bodySchema = z.discriminatedUnion("mode", [
     activity: z.string().max(200).optional(),
     mood: z.string().max(200).optional(),
     weather: weatherSchema.optional(),
+    lockedPalette: lockedPaletteSchema,
   }),
 ]);
 
@@ -70,6 +83,7 @@ export async function POST(request: Request) {
       mood: input.mood,
       body,
       weather: input.weather,
+      lockedPalette: input.lockedPalette,
     };
   } else {
     const wardrobe = await db
@@ -100,6 +114,7 @@ export async function POST(request: Request) {
       mood: input.mood,
       body,
       weather: input.weather,
+      lockedPalette: input.lockedPalette,
     };
   }
 

@@ -16,6 +16,8 @@ import { sheinSearchUrl } from "@/lib/shein";
 import { WeatherWidget } from "@/components/outfit/weather-widget";
 import type { WeatherSnapshot } from "@/lib/weather";
 import { resizeImageToDataUrl } from "@/lib/image-resize";
+import { ColorMatchSection } from "@/components/color-match/color-match-section";
+import type { ColorSwatch } from "@/lib/color/harmony";
 
 const CATEGORY_LABEL: Record<string, string> = {
   top: "上衣",
@@ -61,6 +63,7 @@ export function RecommendForm() {
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const [wardrobeItems, setWardrobeItems] = useState<WardrobeItem[]>([]);
   const [wardrobeUnlocked, setWardrobeUnlocked] = useState(false);
+  const [lockedPalette, setLockedPalette] = useState<ColorSwatch[] | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -129,6 +132,7 @@ export function RecommendForm() {
         activity: activity || undefined,
         mood: mood || undefined,
         weather: weatherPayload,
+        lockedPalette: lockedPalette ?? undefined,
       };
 
       const res = await fetch("/api/recommend", {
@@ -182,6 +186,8 @@ export function RecommendForm() {
           </div>
 
           <WeatherWidget weather={weather} onWeatherChange={setWeather} />
+
+          <ColorMatchSection lockedPalette={lockedPalette} onChange={setLockedPalette} />
 
           <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
             <TabsList className="grid w-full grid-cols-2">

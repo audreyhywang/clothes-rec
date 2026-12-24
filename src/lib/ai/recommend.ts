@@ -163,7 +163,21 @@ function describeOccasion(occasion?: OccasionInput) {
 function describeLockedPalette(lockedPalette?: LockedPaletteColor[]) {
   if (!lockedPalette || lockedPalette.length === 0) return "";
   const list = lockedPalette.map((c) => `${c.name} (${c.hex})`).join("、");
-  return `\nThe user has already locked in this exact color palette using the app's color-matching tool: ${list}. This OVERRIDES your own color judgment — every piece's \`color\`/\`colorHex\` must be one of these exact colors (reuse the given hex values), and \`palette\` in the final output must equal this same set, not a new one you invent. You may still choose which piece gets which color, and explain the pairing in \`reasoning\`. If picking from an existing wardrobe, prefer items whose color already matches one of these.`;
+  return (
+    `\nThe user has already locked in this exact color palette using the app's color-matching tool: ${list}. ` +
+    "This OVERRIDES your own color judgment for any NEWLY suggested piece (no `wardrobeItemId`): its `color`/`colorHex` " +
+    "must be one of these exact colors (reuse the given name and hex verbatim, don't invent a new one), and `palette` in " +
+    "the final output must equal this same set. This applies to EVERY new piece without exception, shoes and accessories " +
+    "included — do not fall back to a 'safe' neutral like white/black/beige for them unless that exact color is already " +
+    "in the locked list. " +
+    "IMPORTANT exception — for a piece reused from the user's EXISTING wardrobe (has a `wardrobeItemId`): it is a real " +
+    "item they own and its real color cannot change, so keep its `color`/`colorHex` fully authentic to the wardrobe " +
+    "list exactly as given; never force it to one of the locked hex values just to match the palette, as that would make " +
+    "`color` and `colorHex` describe two different colors on the same piece. Instead, prefer wardrobe items whose color " +
+    "already reasonably matches the locked palette, and for any category where no owned item is a good match, lean " +
+    "toward a NEW shopping suggestion (unset `wardrobeItemId`) that exactly fits the palette instead of force-fitting a " +
+    "clashing owned item — so the overall look still reads as this palette even though owned items keep their true colors."
+  );
 }
 
 const SYSTEM_PROMPT =

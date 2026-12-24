@@ -1,9 +1,12 @@
 import type { ColorSwatch } from "./harmony";
+import type { MoodTag } from "./mood-match";
 
 export interface PaletteTheme {
   id: string;
   name: string;
   colors: ColorSwatch[];
+  /** Used to bias the lucky wheel toward themes matching the user's activity/mood input. */
+  tags: MoodTag[];
 }
 
 /** Curated preset palettes — each wheel segment lands on one of these. */
@@ -17,6 +20,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "磚紅", hex: "#a84c32" },
       { name: "米白", hex: "#f0e9db" },
     ],
+    tags: ["沉穩", "自然", "復古"],
   },
   {
     id: "crisp-blue-white",
@@ -26,6 +30,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "淺藍", hex: "#a7c4d6" },
       { name: "純白", hex: "#fafafa" },
     ],
+    tags: ["清爽", "清新", "經典"],
   },
   {
     id: "morandi-grey",
@@ -36,6 +41,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "淺卡其", hex: "#d6cdb8" },
       { name: "深灰", hex: "#5c5c57" },
     ],
+    tags: ["沉穩", "知性", "簡約"],
   },
   {
     id: "mustard-vintage",
@@ -45,6 +51,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "深褐", hex: "#5a3e2b" },
       { name: "米白", hex: "#f0e9db" },
     ],
+    tags: ["復古", "個性"],
   },
   {
     id: "mint-breeze",
@@ -54,6 +61,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "純白", hex: "#fafafa" },
       { name: "淺灰", hex: "#cfcfc8" },
     ],
+    tags: ["清新", "清爽", "自然"],
   },
   {
     id: "latte",
@@ -63,6 +71,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "牛奶白", hex: "#f3ead8" },
       { name: "深咖啡", hex: "#4a3528" },
     ],
+    tags: ["沉穩", "浪漫", "自然"],
   },
   {
     id: "dark-academia",
@@ -73,6 +82,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "深棕", hex: "#4a3528" },
       { name: "米白", hex: "#f0e9db" },
     ],
+    tags: ["沉穩", "知性", "復古", "個性"],
   },
   {
     id: "pastel-macaron",
@@ -82,6 +92,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "薰衣草紫", hex: "#9d8bb0" },
       { name: "薄荷綠", hex: "#a8d5c2" },
     ],
+    tags: ["繽紛", "甜美", "活潑", "浪漫"],
   },
   {
     id: "navy-classic",
@@ -91,6 +102,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "純白", hex: "#fafafa" },
       { name: "磚紅", hex: "#a84c32" },
     ],
+    tags: ["經典", "清爽"],
   },
   {
     id: "monochrome",
@@ -100,6 +112,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "中性灰", hex: "#9b9b93" },
       { name: "純白", hex: "#fafafa" },
     ],
+    tags: ["簡約", "個性", "經典"],
   },
   {
     id: "coral-peach",
@@ -109,6 +122,7 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "蜜桃粉", hex: "#eec4b0" },
       { name: "米白", hex: "#f0e9db" },
     ],
+    tags: ["繽紛", "活潑", "甜美"],
   },
   {
     id: "forest-green",
@@ -118,5 +132,6 @@ export const PALETTE_THEMES: PaletteTheme[] = [
       { name: "卡其", hex: "#c3b091" },
       { name: "深棕", hex: "#4a3528" },
     ],
+    tags: ["自然", "沉穩"],
   },
 ];

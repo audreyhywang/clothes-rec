@@ -187,7 +187,12 @@ export function RecommendForm() {
 
           <WeatherWidget weather={weather} onWeatherChange={setWeather} />
 
-          <ColorMatchSection lockedPalette={lockedPalette} onChange={setLockedPalette} />
+          <ColorMatchSection
+            activity={activity}
+            mood={mood}
+            lockedPalette={lockedPalette}
+            onChange={setLockedPalette}
+          />
 
           <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
             <TabsList className="grid w-full grid-cols-2">

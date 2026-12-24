@@ -8,9 +8,13 @@ import { LuckyWheel } from "./lucky-wheel";
 import type { ColorSwatch } from "@/lib/color/harmony";
 
 export function ColorMatchSection({
+  activity,
+  mood,
   lockedPalette,
   onChange,
 }: {
+  activity?: string;
+  mood?: string;
   lockedPalette: ColorSwatch[] | null;
   onChange: (palette: ColorSwatch[] | null) => void;
 }) {
@@ -66,6 +70,8 @@ export function ColorMatchSection({
         </TabsContent>
         <TabsContent value="wheel" className="pt-4">
           <LuckyWheel
+            activity={activity}
+            mood={mood}
             onLock={(palette) => {
               onChange(palette);
               setOpen(false);
